@@ -1,0 +1,237 @@
+/* The Glass look: panes of frosted glass in the room. glass.js writes positions and
+   the numbers --lift, --hover, --open, --arrive, --lab, --hx, --hy; this file decides
+   what they look like. Sizes hang off --fs (the label size) so the look scales with
+   the frame. Corners are rounded as in the approved lab; --r is the one radius. */
+
+#glass, #glassUnder, #glassCursors { position: absolute; inset: 0; pointer-events: none; }
+body:not(.glass) #glass, body:not(.glass) #glassUnder, body:not(.glass) #glassCursors { display: none; }
+
+/* Music mode: each child fades, never the layer itself. Opacity on the layer would
+   cut the panes off from the camera picture they blur. */
+#glass.xfade > *, #glassUnder.xfade > * { transition: opacity 0.4s ease; }
+#glass.faded > *, #glassUnder.faded > * { opacity: 0 !important; }
+
+/* While a diagram is up, the two side thirds of the room go down about a stop and
+   the middle, where the presenter is, stays as shot. It is what lets thin light
+   lines and white labels live on a bright wall. */
+.dim {
+  position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0.38) 20%, rgba(0, 0, 0, 0) 41%, rgba(0, 0, 0, 0) 59%, rgba(0, 0, 0, 0.38) 80%, rgba(0, 0, 0, 0.46) 100%);
+}
+#glassUnder.on .dim { opacity: 1; }
+
+.pane {
+  position: absolute; left: 0; top: 0; opacity: 0;
+  --r: calc(var(--fs) * 0.68); border-radius: var(--r);
+  will-change: transform, opacity;
+  --lift: 0; --hover: 0; --open: 0; --arrive: 0; --lab: 1; --hx: 50%; --hy: 50%;
+  /* The room shows through, blurred, deepened and with its colour pushed, so the pane
+     takes on the warmth of the wall behind it and still carries white text. The
+     filter sits on the pane itself: an ancestor with opacity below 1 would break it. */
+  -webkit-backdrop-filter: blur(calc(var(--fs) * 0.55)) saturate(1.5) brightness(0.64);
+  backdrop-filter: blur(calc(var(--fs) * 0.55)) saturate(1.5) brightness(0.64);
+}
+.pane > * { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+
+.shadow {
+  box-shadow: 0 calc(var(--fs) * 0.5) calc(var(--fs) * 1.1) rgba(0, 0, 0, 0.34), 0 1px 4px rgba(0, 0, 0, 0.28);
+  opacity: calc(0.55 + 0.45 * var(--lift));
+}
+/* A pale wash over the blurred room, stronger at the top where the pane catches the
+   light, and edge lit: light gathers just inside the rim, as in a real sheet of glass. */
+.mat {
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.07) 46%, rgba(255, 255, 255, 0.03) 100%);
+  box-shadow: inset 0 0 calc(var(--fs) * 0.6) rgba(255, 255, 255, 0.17);
+}
+/* Light under the hand: a soft highlight that follows the pointer across the pane. */
+.mat::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle calc(var(--fs) * 3.4) at var(--hx) var(--hy), rgba(255, 255, 255, var(--hover-light)), transparent 72%);
+  opacity: var(--hover);
+  will-change: opacity;   /* its own layer: fading it never repaints the pane */
+}
+/* The hairline edge is a gradient painted only in the border ring, so one corner can
+   catch light and the opposite one fall away, which a plain border cannot do. A pulse
+   arriving lifts it a little (--arrive), and that is all the arrival does. */
+.rim {
+  padding: max(1.5px, calc(var(--fs) * 0.04));
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.30) 26%, rgba(255, 255, 255, 0.08) 58%, rgba(255, 255, 255, 0.46) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: calc(0.72 + 0.28 * max(var(--hover), var(--lift), var(--open), var(--arrive) * var(--arrive-lift)));
+}
+.label {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  white-space: pre; color: #fff;
+  font: 590 var(--fs)/1.12 system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  letter-spacing: -0.012em; text-shadow: 0 1px calc(var(--fs) * 0.22) rgba(0, 0, 0, 0.42);
+  opacity: var(--lab);
+}
+
+/* What is inside a pane, shown while two hands pull it open: the label becomes the
+   title and four empty slots stand for the next level. */
+.inside {
+  inset: calc(var(--fs) * 1.75) calc(var(--fs) * 0.6) calc(var(--fs) * 0.6);
+  display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--fs) * 0.3);
+  opacity: calc(var(--open) * 1.4 - 0.4); border-radius: 0;
+}
+.inside i { border-radius: calc(var(--r) * 0.55); background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.sheen { display: none; position: absolute; top: 0; bottom: 0; left: 0; }
+
+/* Waiting ghosts: a fainter pane, no label, a band of light crossing it. */
+.ghost .inside, .ghost .label, .portal .inside, .portal .label, .portal .shadow, .frame .inside, .frame .label { display: none; }
+.ghost .mat { opacity: 0.6; }
+.ghost .rim { opacity: calc(0.25 + 0.5 * var(--arrive)); }
+.ghost .sheen {
+  display: block; width: 60%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, var(--wait-light)), rgba(255, 255, 255, 0));
+}
+/* The opening frame covers most of the picture for half a second: no blur at that size. */
+.portal { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.portal .mat { opacity: 0.5; }
+
+/* The no-blur fallback (G): the same pane, smoked, for when blurring live video costs too much. */
+body.noblur .pane, body.noblur .crumb { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.noblur .mat { background: linear-gradient(180deg, rgba(92, 95, 104, 0.80) 0%, rgba(52, 54, 62, 0.84) 46%, rgba(40, 42, 49, 0.86) 100%); }
+body.noblur .crumb { background: rgba(44, 46, 54, 0.84); }
+body.noblur .portal .mat, body.noblur .ghost .mat { opacity: 0.5; }
+
+/* The screen-share video sits inside a glass frame: its own border goes, and its
+   corners follow the frame's, one padding width tighter so the two curves stay concentric. */
+body.glass #screen { border: 0; border-radius: calc(var(--fs) * 0.38); box-shadow: none; background: #000; }
+
+/* Title: the path of levels, parents dimmed, in the same glass. */
+.crumb {
+  position: absolute; left: 5.2%; top: 7.5%; opacity: 0;
+  display: flex; align-items: center; gap: calc(var(--fs) * 0.34);
+  padding: calc(var(--fs) * 0.34) calc(var(--fs) * 0.62);
+  border-radius: calc(var(--fs) * 0.7);
+  font: 560 calc(var(--fs) * 0.66)/1 system-ui, -apple-system, sans-serif;
+  color: rgba(255, 255, 255, 0.62); white-space: nowrap;
+  background: linear-gradient(180deg, rgba(120, 124, 136, 0.30), rgba(26, 28, 34, 0.50));
+  -webkit-backdrop-filter: blur(calc(var(--fs) * 0.5)) saturate(1.6) brightness(0.6);
+  backdrop-filter: blur(calc(var(--fs) * 0.5)) saturate(1.6) brightness(0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.crumb .here { color: #fff; }
+.crumb i { font-style: normal; opacity: 0.45; }
+.crumb .spin {
+  width: calc(var(--fs) * 0.52); height: calc(var(--fs) * 0.52); border-radius: 50%;
+  background: conic-gradient(from var(--spin, 0deg), transparent 20%, #fff);
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 56%); mask: radial-gradient(circle, transparent 52%, #000 56%);
+}
+
+/* Pinch cursor: a ring that closes into a dot as finger and thumb meet. A zero sized
+   box, so the transform that places it puts its centre on the fingertip. */
+.cursor { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; --pinch: 0; z-index: 2; }   /* above panes made later */
+.cursor::before {
+  content: ""; position: absolute;
+  width: calc(var(--fs) * 0.8); height: calc(var(--fs) * 0.8);
+  left: calc(var(--fs) * -0.4); top: calc(var(--fs) * -0.4);
+  border-radius: 50%;
+  transform: scale(calc(1 - 0.58 * var(--pinch)));
+  transition: transform 0.12s ease-out, background-color 0.12s ease-out;
+  background: rgba(255, 255, 255, calc(0.10 + 0.9 * var(--pinch)));
+  box-shadow: inset 0 0 0 max(1.5px, calc(var(--fs) * 0.05)) #fff, 0 0 0 1px rgba(0, 0, 0, 0.25), 0 2px calc(var(--fs) * 0.3) rgba(0, 0, 0, 0.35);
+}
+
+/* Live panes of W (live.js): one dark frosted sheet with a hairline rim, like the panes.
+   Sizes hang off --fs so the text scales with the frame. Moved by transform only. */
+#live {
+  position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; box-sizing: border-box;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: calc(var(--fs) * 0.34) calc(var(--fs) * 0.42);
+  border-radius: calc(var(--fs) * 0.5);
+  background: linear-gradient(180deg, rgba(40, 43, 52, 0.52), rgba(14, 15, 19, 0.62));
+  -webkit-backdrop-filter: blur(calc(var(--fs) * 0.55)) saturate(1.3) brightness(0.6);
+  backdrop-filter: blur(calc(var(--fs) * 0.55)) saturate(1.3) brightness(0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 calc(var(--fs) * 0.4) calc(var(--fs) * 1) rgba(0, 0, 0, 0.3);
+  transition: opacity 0.35s ease;
+  will-change: transform, opacity;
+}
+#live.shown { opacity: 1; }
+#live.shown.faded { opacity: 0; }
+#live.held { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 calc(var(--fs) * 0.5) calc(var(--fs) * 1.2) rgba(0, 0, 0, 0.38); }
+body.noblur #live { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 30, 36, 0.86); }
+#live .head {
+  flex: none; display: flex; align-items: baseline; gap: calc(var(--fs) * 0.4); white-space: nowrap; overflow: hidden;
+  padding-bottom: calc(var(--fs) * 0.2);
+  font: 500 calc(var(--fs) * 0.36)/1.2 system-ui, -apple-system, sans-serif; letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.9);
+}
+#live .head em { font-style: normal; color: rgba(255, 255, 255, 0.5); }
+#live .hands { flex: 1; position: relative; display: none; }
+#live.hands .hands { display: block; }
+#live canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#live .hint {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font: 400 calc(var(--fs) * 0.34)/1 system-ui, -apple-system, sans-serif; letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.4); transition: opacity 0.3s ease;
+}
+/* The hands pane: two short caption lines, then the hands, then the pinch meters. */
+#live.hands .head { flex-direction: column; align-items: flex-start; gap: calc(var(--fs) * 0.05); }
+#live.hands .head em { font-size: calc(var(--fs) * 0.3); }
+#live .meters, #live .claude { display: none; }
+#live.hands .meters { display: flex; gap: calc(var(--fs) * 0.7); padding: calc(var(--fs) * 0.16) 0 calc(var(--fs) * 0.34); }
+/* One meter: a hairline track, the live ratio as a fill from the left, a tick where a pinch
+   starts, the number at the end. Everything brightens while the pinch is on. */
+#live .meter { flex: 1; display: flex; align-items: center; gap: calc(var(--fs) * 0.28); opacity: 0; transition: opacity 0.3s ease; }
+#live .track { position: relative; flex: 1; height: max(2px, calc(var(--fs) * 0.055)); border-radius: 99px; background: rgba(255, 255, 255, 0.13); }
+#live .fill { position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, 0.5); transform-origin: 0 50%; transition: background-color 0.15s ease; }
+#live .tick { position: absolute; top: calc(var(--fs) * -0.12); bottom: calc(var(--fs) * -0.12); width: 1px; margin-left: -0.5px; background: rgba(255, 255, 255, 0.55); transition: background-color 0.15s ease; }
+#live .tlab {
+  position: absolute; top: calc(100% + var(--fs) * 0.16); transform: translateX(-50%);
+  font: 500 calc(var(--fs) * 0.22)/1 system-ui, -apple-system, sans-serif; letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.45); transition: color 0.15s ease;
+}
+#live .val {
+  min-width: 2.4em; text-align: right; font: 400 calc(var(--fs) * 0.27)/1 Menlo, "SF Mono", Monaco, monospace;
+  font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.7); transition: color 0.15s ease;
+}
+#live .meter.on .fill { background: #fff; }
+#live .meter.on .tick { background: #fff; }
+#live .meter.on .tlab, #live .meter.on .val { color: #fff; }
+
+/* The Claude Code pane (livejson.js): laid out in units of 1 percent of the pane width (--u),
+   and laid out again at the new width when the pane is resized. */
+#live.json { padding: 0; }
+#live.json .head, #live.json .hands { display: none; }
+#live.json .claude { display: block; position: absolute; left: 0; top: 0; box-sizing: border-box; padding: calc(var(--u) * 3); }
+.claude .ask {
+  font: 500 calc(var(--u) * 2.3)/1.3 system-ui, -apple-system, sans-serif; color: rgba(255, 255, 255, 0.95);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.claude .ask em { font-style: normal; font-weight: 400; color: rgba(255, 255, 255, 0.45); margin-right: calc(var(--u) * 1.2); }
+.claude .ran { margin-top: calc(var(--u) * 0.5); font: 400 calc(var(--u) * 1.7)/1.3 system-ui, -apple-system, sans-serif; letter-spacing: 0.03em; color: rgba(255, 255, 255, 0.5); }
+.claude .cols { position: absolute; left: calc(var(--u) * 3); right: calc(var(--u) * 3); top: calc(var(--u) * 11); bottom: calc(var(--u) * 3); }
+/* The JSON column: monospace, keys dimmer than values, clipped with a soft fade at the bottom. */
+.claude .code {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 60%; overflow: hidden; white-space: pre;
+  font: 400 calc(var(--u) * 1.62)/1.55 Menlo, "SF Mono", Monaco, monospace; color: rgba(255, 255, 255, 0.5);
+  -webkit-mask: linear-gradient(180deg, #000 80%, transparent 100%); mask: linear-gradient(180deg, #000 80%, transparent 100%);
+}
+.claude .code i { font-style: normal; color: rgba(255, 255, 255, 0.45); }
+.claude .code b { font-weight: 400; color: rgba(255, 255, 255, 0.9); }
+.claude .code .lab b { color: #fff; }
+.claude .mini { position: absolute; left: calc(60% + var(--u) * 4); right: 0; top: 0; bottom: 0; }
+.claude .mbox {
+  position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  padding: 0 var(--u); border-radius: calc(var(--u) * 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 500 calc(var(--u) * 1.5)/1 system-ui, -apple-system, sans-serif; color: #fff;
+  background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.claude .wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.claude .hair { fill: none; stroke: rgba(255, 255, 255, 0.3); stroke-width: 1px; }
+/* Butt caps on the drawn lines: a round cap would show as a dot before the line starts drawing. */
+.claude .link, .claude .tip { fill: none; stroke: rgba(255, 255, 255, 0.62); stroke-width: 1px; stroke-linecap: butt; stroke-linejoin: round; }
+.claude .tip { stroke-linecap: round; }
+/* The one opening animation: things fade in place, lines draw along their length. No bounce. */
+.claude .a { animation: ljIn 0.3s ease-out both; }
+.claude.still .a, .claude.still .draw { animation: none; }
+.claude.still .draw { stroke-dashoffset: 0; }
+/* Dash 1, gap 2: at offset 1 the next dash starts past the path's end, so nothing shows before
+   its turn (an equal gap left a speck at the end). */
+.claude .draw { stroke-dasharray: 1 2; stroke-dashoffset: 1; animation: ljDraw 0.35s ease-out both; }
+@keyframes ljIn { from { opacity: 0; transform: translateY(calc(var(--u) * 0.4)); } to { opacity: 1; transform: none; } }
+@keyframes ljDraw { to { stroke-dashoffset: 0; } }

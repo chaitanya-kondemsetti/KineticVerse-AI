@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>AI interactive interface</title>
+<link rel="stylesheet" href="/public/style.css">
+<link rel="stylesheet" href="/public/glass.css">
+</head>
+<body>
+<div id="stage">
+  <video id="cam" playsinline muted></video>
+  <div id="glassUnder"></div>
+  <video id="screen" class="hidden" playsinline muted></video>
+  <canvas id="fx"></canvas>
+  <canvas id="mx" class="faded"></canvas>
+  <div id="glass"></div>
+  <div id="live"><div class="head"></div><div class="hands"><canvas></canvas><div class="hint">show a hand</div></div><div class="meters"><div class="meter"><div class="track"><i class="fill"></i><i class="tick"></i><span class="tlab">pinch</span></div><span class="val"></span></div><div class="meter"><div class="track"><i class="fill"></i><i class="tick"></i><span class="tlab">pinch</span></div><span class="val"></span></div></div><div class="claude"></div></div>
+  <div id="frameRect"></div>
+  <div id="glassCursors"></div>
+  <div id="holdRings"></div>
+  <div id="tags" class="hidden"></div>
+  <div id="clapRing"></div>
+  <div id="modeLabel" class="hidden">MUSIC</div>
+  <div id="swipeRead" class="hidden"></div>
+  <div id="caption" class="hidden"><span class="dot"></span><span id="captionText"></span></div>
+  <form id="typeBox" class="hidden"><input id="typeInput" type="text" placeholder="Type a topic, Enter to draw" autocomplete="off"></form>
+  <div id="legend">
+    <div><b>Space</b> hold to speak</div>
+    <div><b>D</b> demo &nbsp; <b>W</b> how this works &nbsp; <b>T</b> type &nbsp; <b>C</b> clear &nbsp; <b>B</b> back</div>
+    <div><b>S</b> share a window (not the whole screen) &nbsp; <b>Shift S</b> arm it for the frame gesture</div>
+    <div><b>F</b> forward &nbsp; <b>K</b> or a clap: music mode &nbsp; <b>P</b> harp strings &nbsp; <b>V</b> or <b>1</b> to <b>7</b> string voice &nbsp; <b>A</b> phrase &nbsp; <b>Z</b> music look: fire, arc, spectrum</div>
+    <div><b>Y</b> string sound: trippy or dry &nbsp; <b>J</b> drone</div>
+    <div><b>U</b> look &nbsp; <b>G</b> glass blur &nbsp; <b>O</b> flow &nbsp; <b>R</b> reveal: <span id="revealState">off</span> &nbsp; <b>&rarr;</b> next &nbsp; <b>&larr;</b> hide</div>
+    <div><b>E</b> doodle physics &nbsp; <b>N</b> sound set &nbsp; <b>M</b> mute &nbsp; <b>H</b> hands &nbsp; <b>X</b> record &nbsp; <b>I</b> explain layer &nbsp; <b>L</b> hide this</div>
+    <div id="status">starting</div>
+  </div>
+</div>
+<script type="module" src="/public/main.js"></script>
+</body>
+</html>

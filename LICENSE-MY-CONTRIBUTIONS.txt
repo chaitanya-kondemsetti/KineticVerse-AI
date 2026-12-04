@@ -1,0 +1,41 @@
+MIT License (Limited Scope)
+
+Copyright (c) 2026 Chaitanya Kondemsetti
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the original contributions authored by Chaitanya Kondemsetti in this
+repository (the "Contributions"), to deal in the Contributions without
+restriction, including without limitation the rights to use, copy, modify,
+merge, publish, distribute, sublicense, and/or sell copies of the
+Contributions, and to permit persons to whom the Contributions are
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Contributions.
+
+THE CONTRIBUTIONS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE CONTRIBUTIONS OR
+THE USE OR OTHER DEALINGS IN THE CONTRIBUTIONS.
+
+SCOPE AND EXCLUSIONS
+
+1. This license applies ONLY to original code and other material newly
+   authored by Chaitanya Kondemsetti and clearly identified as such.
+2. It does NOT apply to the original Volvex AI project, including
+   server.mjs, the pre-existing files in public/, or any other material
+   covered by the original LICENSE.txt. Those materials remain subject to
+   their original terms.
+3. It does NOT apply to Google MediaPipe files in vendor/ or other third-party
+   materials. Their existing license and attribution notices continue to
+   apply; see vendor/LICENSE-APACHE-2.0.txt and the original LICENSE.txt.
+4. This file does not grant permission to redistribute, publish, or
+   commercially use any material owned by Volvex AI or another third party.
+   Obtain any permissions required by the applicable rights holders before
+   distributing this repository.
+5. If ownership or authorship of a particular file is unclear, do not assume
+   that this license covers it. The applicable original or third-party
+   terms control unless the rights holder confirms otherwise in writing.

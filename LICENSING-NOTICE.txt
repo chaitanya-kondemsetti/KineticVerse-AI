@@ -1,0 +1,17 @@
+LICENSING NOTICE
+
+This repository contains materials under multiple sets of terms:
+
+- LICENSE.txt: original Volvex AI project terms. These terms are retained
+  unchanged and continue to govern the original project files described there.
+- LICENSE-MY-CONTRIBUTIONS.txt: a limited MIT-style license covering only
+  original contributions authored by Chaitanya Kondemsetti, as defined in
+  that file. It does not relicense the upstream project.
+- vendor/LICENSE-APACHE-2.0.txt: Apache License 2.0 for the identified Google
+  MediaPipe components, subject to their applicable notices and model terms.
+
+The inclusion of this notice does not itself grant permission to publish or
+redistribute the original Volvex AI project. The original LICENSE.txt says
+that the project is free to use and modify for personal projects. Obtain
+written permission from Volvex AI before making a public redistribution of
+its covered files.
